@@ -12,7 +12,7 @@ import re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTIALS = ROOT / "tools" / "partials"
 
-NAV_KEYS = ["HOME", "ABOUT", "CAP", "PROJ", "EXEC", "CLIENT", "CONTACT"]
+NAV_KEYS = ["HOME", "ABOUT", "CAP", "PROJ", "EXEC", "PLANT", "CLIENT", "CONTACT"]
 # The Projects trigger is marked current on either of its two pages.
 NAV_GROUPS = {"PROJGRP": ("PROJ", "EXEC")}
 
@@ -32,6 +32,9 @@ PAGES = [
     ("projects-under-execution", "EXEC",
      "Projects Under Execution | VVC Realinfra Pvt Ltd",
      "20 works worth over Rs. 1,154 crore under execution by VVC Realinfra, with a further Rs. 233 crore where the company is L1 and the award is awaited."),
+    ("equipment", "PLANT",
+     "Plant &amp; Equipment | VVC Realinfra Pvt Ltd",
+     "A company-owned fleet of 447 units across 44 classes of machinery: hot mix, wet mix and concrete batching plants, pavers, rollers, cranes, transit mixers and a full site testing laboratory."),
     ("clients", "CLIENT",
      "Clients &amp; Partners | VVC Realinfra Pvt Ltd",
      "VVC Realinfra works with MPRDC, MPPWD, GAIL, NBCC, BDA, CPWD and other government bodies, and sub-contracts for L&amp;T, JMC Projects and Sobha Ltd."),

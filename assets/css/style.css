@@ -496,7 +496,10 @@ li { margin-bottom: .45em; }
 .works__table tbody tr:nth-child(even) { background: #FBFAF8; }
 .works__no { font-family: var(--font-head); font-weight: 700; color: var(--maroon); white-space: nowrap; }
 .works__name { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
-.works__value { white-space: nowrap; font-weight: 700; color: var(--teal-800); text-align: right; }
+/* .works__units is deliberately a separate class: the build bands anything
+   in .works__value, and a machine count is not a money figure. */
+.works__value,
+.works__units { white-space: nowrap; font-weight: 700; color: var(--teal-800); text-align: right; }
 .works__date { white-space: nowrap; color: var(--slate); }
 .works__client, .works__note { color: var(--slate); }
 
@@ -510,6 +513,7 @@ li { margin-bottom: .45em; }
 .works__total b { font-weight: 700; }
 .works__total span { margin-left: auto; color: var(--gold-light); font-size: 1.15rem; font-weight: 700; }
 .works__foot { font-size: .88rem; color: var(--slate); margin-top: 1rem; }
+.works__intro { font-size: .9rem; color: var(--slate); margin: .85rem .2rem 1rem; }
 
 @media (max-width: 860px) {
   .works__group--sub { margin-left: 0; }
