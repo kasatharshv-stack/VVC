@@ -7,11 +7,14 @@ files at the repository root. No dependencies beyond the standard library.
 """
 
 import pathlib
+import re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PARTIALS = ROOT / "tools" / "partials"
 
 NAV_KEYS = ["HOME", "ABOUT", "CAP", "PROJ", "EXEC", "CLIENT", "CONTACT"]
+# The Projects trigger is marked current on either of its two pages.
+NAV_GROUPS = {"PROJGRP": ("PROJ", "EXEC")}
 
 PAGES = [
     ("index", "HOME",
@@ -38,6 +41,58 @@ PAGES = [
 ]
 
 
+# --- cost banding -----------------------------------------------------------
+# The partials carry the true contract values, which stay in the repository for
+# internal reference. Nothing exact is published: every money figure is rounded
+# DOWN to the next rung below it and shown with a "+", so each published number
+# is a true lower bound rather than the contract value.
+LADDER = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 20, 25, 30, 40, 50, 60, 75,
+          100, 125, 150, 200, 250, 300, 400, 500, 750, 1000, 1250, 1500, 2000, 2500]
+
+# Revenue and turnover are not contract values, and these two headline totals
+# are already published as approximations ("over", "approximately").
+KEEP = {2.03, 305.0, 1300.0, 1500.0}
+
+QUALIFIER = re.compile(r"\b(over|approximately|about|more than|around)\s*$", re.I)
+
+
+def _band(v):
+    rungs = [s for s in LADDER if s <= v + 1e-9]
+    return format(rungs[-1] if rungs else LADDER[0], ",d")
+
+
+def band_costs(page):
+    """Replace every published money figure with the rung below it."""
+
+    def stat(m):                      # animated counter, e.g. the page-hero stats
+        v = float(m.group(2))
+        if v in KEEP:
+            return m.group(0)
+        n = _band(v)
+        return (f'<small{m.group(1)}>&#8377;</small>'
+                f'<span data-count="{n.replace(",", "")}">{n}</span>'
+                f'<small{m.group(3)}>&nbsp;Cr+</small>')
+
+    page = re.sub(r'<small([^>]*)>&#8377;</small>'
+                  r'<span data-count="([0-9.]+)">[^<]*</span>'
+                  r'<small([^>]*)>&nbsp;Cr\+?</small>', stat, page)
+
+    def cell(m):                      # value column of the works tables
+        return f'{m.group(1)}{_band(float(m.group(2).replace(",", "")))}+{m.group(3)}'
+
+    page = re.sub(r'(<td class="works__value"[^>]*>)([0-9,]+(?:\.[0-9]+)?)(</td>)', cell, page)
+
+    def inline(m):                    # "&#8377;106.61 Cr" / "Rs. 2,338 crore"
+        v = float(m.group(3).replace(",", ""))
+        if v in KEEP:
+            return m.group(0)
+        plus = "" if QUALIFIER.search(m.group(1)) else "+"
+        return f'{m.group(1)}{m.group(2)}{_band(v)}{plus}{m.group(4)}{m.group(5)}'
+
+    return re.sub(r'(.{0,24}?)(&#8377;\s*|Rs\.\s*)([0-9,]+(?:\.[0-9]+)?)(\s*)(Cr\b|crore)',
+                  inline, page)
+
+
 def build():
     head = (PARTIALS / "head.html").read_text()
     foot = (PARTIALS / "foot.html").read_text()
@@ -50,8 +105,12 @@ def build():
         for key in NAV_KEYS:
             page = page.replace("__NAV_%s__" % key,
                                 ' aria-current="page"' if key == nav else "")
+        for key, members in NAV_GROUPS.items():
+            page = page.replace("__NAV_%s__" % key,
+                                ' data-current="true"' if nav in members else "")
         page += (PARTIALS / ("body-%s.html" % name)).read_text()
         page += foot
+        page = band_costs(page)
 
         target = ROOT / (name + ".html")
         target.write_text(page)

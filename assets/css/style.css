@@ -176,6 +176,62 @@ li { margin-bottom: .45em; }
 .nav__links a[aria-current="page"] { color: var(--teal-800); }
 .nav__cta { margin-left: .6rem; }
 
+/* --- Projects dropdown ---------------------------------------------------
+   Opens on hover or focus for pointer and keyboard users, and on click,
+   which is what touch devices and screen readers get. */
+.nav__item.has-menu { position: relative; }
+.nav__trigger {
+  display: inline-flex; align-items: center; gap: .4rem;
+  font-family: var(--font-head); text-transform: uppercase; letter-spacing: .1em;
+  font-size: .95rem; font-weight: 600; color: var(--ink);
+  padding: .6rem .85rem; border: 0; border-radius: var(--radius);
+  background: none; cursor: pointer; position: relative;
+}
+.nav__trigger::after {
+  content: ""; position: absolute; left: .85rem; right: .85rem; bottom: .35rem;
+  height: 2px; background: var(--gold); transform: scaleX(0); transform-origin: left;
+  transition: transform .25s var(--ease);
+}
+.has-menu:hover .nav__trigger::after,
+.nav__trigger[aria-expanded="true"]::after,
+.nav__trigger[data-current="true"]::after { transform: scaleX(1); }
+.nav__trigger[data-current="true"] { color: var(--teal-800); }
+.nav__caret { width: 10px; height: 6px; flex: none; transition: transform .25s var(--ease); }
+.has-menu:hover .nav__caret,
+.nav__trigger[aria-expanded="true"] .nav__caret { transform: rotate(180deg); }
+
+.nav__menu {
+  list-style: none; margin: 0; padding: .45rem;
+  position: absolute; top: calc(100% + .4rem); left: 0; z-index: 70;
+  min-width: 272px;
+  background: var(--white); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow-md);
+  opacity: 0; visibility: hidden; transform: translateY(-6px);
+  transition: opacity .2s var(--ease), transform .2s var(--ease), visibility .2s;
+}
+/* bridges the gap so the pointer can travel from trigger to menu */
+.nav__menu::before { content: ""; position: absolute; inset: -.5rem 0 auto 0; height: .5rem; }
+/* No :focus-within here: it would re-open the menu the moment Escape returns
+   focus to the trigger. Keyboard users open it with Enter or Space, which sets
+   aria-expanded, and focusout closes it again. */
+.has-menu:hover .nav__menu,
+.nav__trigger[aria-expanded="true"] + .nav__menu {
+  opacity: 1; visibility: visible; transform: none;
+}
+.nav__links .nav__menu a {
+  display: block; white-space: nowrap;
+  padding: .6rem .7rem; border-radius: calc(var(--radius) - 2px);
+  text-transform: none; letter-spacing: .01em;
+}
+.nav__links .nav__menu a::after { display: none; }
+.nav__links .nav__menu a:hover,
+.nav__links .nav__menu a[aria-current="page"] { background: var(--sand); color: var(--teal-800); }
+.nav__links .nav__menu small {
+  display: block; margin-top: .15rem;
+  font-family: var(--font-body); font-size: .72rem; font-weight: 500;
+  letter-spacing: .02em; text-transform: none; color: var(--slate);
+}
+
 .nav__toggle {
   display: none; width: 44px; height: 40px;
   background: none; border: 1px solid var(--line); border-radius: var(--radius);
@@ -653,6 +709,11 @@ li { margin-bottom: .45em; }
 
 @media (max-width: 1080px) {
   .nav__toggle { display: flex; }
+  /* backdrop-filter makes the header a containing block for position:fixed, so
+     the off-canvas panel below would be sized to the header instead of the
+     viewport. The header background is already 96% opaque, so dropping the
+     blur at this width costs nothing. */
+  .site-header { backdrop-filter: none; }
   .nav__links {
     position: fixed; inset: 0 0 0 auto; width: min(320px, 84vw);
     flex-direction: column; align-items: stretch; gap: 0;
@@ -665,6 +726,22 @@ li { margin-bottom: .45em; }
   .nav__links a { padding: .9rem .6rem; border-bottom: 1px solid var(--line); }
   .nav__links a::after { display: none; }
   .nav__cta { margin: 1.2rem .6rem 0; justify-content: center; }
+  /* in the off-canvas panel the menu is an accordion, not a popover */
+  .nav__item.has-menu { position: static; }
+  .nav__trigger {
+    display: flex; width: 100%; justify-content: space-between;
+    padding: .9rem .6rem; border-bottom: 1px solid var(--line);
+  }
+  .nav__trigger::after { display: none; }
+  .nav__menu {
+    position: static; display: none; min-width: 0;
+    opacity: 1; visibility: visible; transform: none;
+    border: 0; box-shadow: none; border-radius: 0;
+    padding: 0 0 0 .7rem;
+  }
+  .nav__menu::before { display: none; }
+  .nav__trigger[aria-expanded="true"] + .nav__menu { display: block; }
+  .nav__links .nav__menu a { white-space: normal; padding: .75rem .6rem; }
   .nav-backdrop {
     position: fixed; inset: 0; background: rgba(4,33,31,.45);
     opacity: 0; pointer-events: none; transition: opacity .3s var(--ease); z-index: 55;

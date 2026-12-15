@@ -45,8 +45,15 @@
       <li><a href="index.html"__NAV_HOME__>Home</a></li>
       <li><a href="about.html"__NAV_ABOUT__>About</a></li>
       <li><a href="capabilities.html"__NAV_CAP__>Capabilities</a></li>
-      <li><a href="projects.html"__NAV_PROJ__>Projects Completed</a></li>
-      <li><a href="projects-under-execution.html"__NAV_EXEC__>Projects Under Execution</a></li>
+      <li class="nav__item has-menu">
+        <button class="nav__trigger" type="button" aria-expanded="false" aria-controls="projects-menu"__NAV_PROJGRP__>
+          Projects <svg class="nav__caret" viewBox="0 0 10 6" aria-hidden="true" focusable="false"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="nav__menu" id="projects-menu">
+          <li><a href="projects.html"__NAV_PROJ__>Projects Completed<small>65 contracts &middot; 69 works</small></a></li>
+          <li><a href="projects-under-execution.html"__NAV_EXEC__>Projects Under Execution<small>20 works in hand</small></a></li>
+        </ul>
+      </li>
       <li><a href="clients.html"__NAV_CLIENT__>Clients</a></li>
       <li><a href="contact.html"__NAV_CONTACT__>Contact</a></li>
       <li><a class="btn btn--gold nav__cta" href="contact.html">Work With Us</a></li>

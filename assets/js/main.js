@@ -12,6 +12,10 @@
 
   function setNav(open) {
     if (!toggle || !links) return;
+    if (!open) {                      // collapse any open submenu with the panel
+      Array.prototype.forEach.call(links.querySelectorAll('.nav__trigger'),
+        function (t) { t.setAttribute('aria-expanded', 'false'); });
+    }
     toggle.setAttribute('aria-expanded', String(open));
     links.classList.toggle('is-open', open);
     if (backdrop) backdrop.classList.toggle('is-open', open);
@@ -32,6 +36,49 @@
       if (e.target.closest('a')) setNav(false);
     });
   }
+
+  /* ---------- Projects dropdown ----------
+     CSS already opens the menu on hover and on focus. This adds the click
+     behaviour that touch devices need, and keeps aria-expanded honest. */
+  var menuTriggers = document.querySelectorAll('.nav__trigger');
+  Array.prototype.forEach.call(menuTriggers, function (trigger) {
+    var item = trigger.parentNode;
+
+    function setMenu(open) {
+      trigger.setAttribute('aria-expanded', String(open));
+    }
+
+    trigger.addEventListener('click', function (e) {
+      e.preventDefault();
+      setMenu(trigger.getAttribute('aria-expanded') !== 'true');
+    });
+
+    // Leaving the group with the pointer or the keyboard closes it again, so a
+    // menu opened by click does not stay stuck open behind the rest of the page.
+    // Pointer-leave only applies to the desktop popover: inside the off-canvas
+    // panel the menu is an accordion, and a stray mouseleave while scrolling by
+    // touch would collapse it under the reader's finger.
+    item.addEventListener('mouseleave', function () {
+      if (window.matchMedia('(min-width: 1081px)').matches) setMenu(false);
+    });
+    item.addEventListener('focusout', function (e) {
+      if (!item.contains(e.relatedTarget)) setMenu(false);
+    });
+    document.addEventListener('click', function (e) {
+      if (!item.contains(e.target)) setMenu(false);
+    });
+    // Bound to the group, not the document, so it runs while the menu is still
+    // open: the document-level Escape handler that closes the mobile panel also
+    // resets this trigger, and would otherwise get there first.
+    item.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      if (trigger.getAttribute('aria-expanded') !== 'true') return;
+      // Move focus back to the trigger BEFORE hiding the menu: hiding it first
+      // drops focus to the body, stranding keyboard users.
+      trigger.focus();
+      setMenu(false);
+    });
+  });
 
   /* ---------- sticky header shadow ---------- */
   var header = document.querySelector('.site-header');
@@ -63,14 +110,19 @@
     var target = parseFloat(el.dataset.count);
     var decimals = (el.dataset.count.split('.')[1] || '').length;
     if (isNaN(target)) return;
-    if (reduceMotion) { el.textContent = target.toFixed(decimals); return; }
+    // Group thousands so the animated value matches the markup it replaces.
+    function show(n) {
+      el.textContent = n.toLocaleString('en-IN', { minimumFractionDigits: decimals,
+                                                   maximumFractionDigits: decimals });
+    }
+    if (reduceMotion) { show(target); return; }
     var duration = 1400;
     var start = null;
     function step(ts) {
       if (start === null) start = ts;
       var p = Math.min((ts - start) / duration, 1);
       var eased = 1 - Math.pow(1 - p, 3);
-      el.textContent = (target * eased).toFixed(decimals);
+      show(parseFloat((target * eased).toFixed(decimals)));
       if (p < 1) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
